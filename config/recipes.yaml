@@ -1,0 +1,111 @@
+recipes:
+  standard_polymerization:
+    name: Standard Polymerization Recipe
+    description: Standard batch polymerization of monomer to polymer
+    target_batch_size: 7000  # liters
+    phases:
+      - Charging:
+          duration_range: [2000, 2400]  # seconds
+          setpoints:
+            monomer_flow: 80  # L/min
+            solvent_flow: 100  # L/min
+            target_level: 70  # %
+            agitator_rpm: 100
+            reactor_temp: 25  # degC
+            nitrogen_flow: 5  # Nm3/hr
+
+      - Inerting:
+          duration_range: [180, 300]  # 3-5 min
+          setpoints:
+            nitrogen_flow: 30  # Nm3/hr (high purge)
+            agitator_rpm: 150
+            reactor_temp: 25
+
+      - Heating:
+          duration_range: [300, 480]  # 5-8 min
+          setpoints:
+            target_temp: 85  # degC
+            steam_flow: 300  # kg/hr
+            agitator_rpm: 150
+            nitrogen_flow: 5
+
+      - Initiation:
+          duration_range: [120, 180]  # 2-3 min
+          setpoints:
+            reactor_temp: 85
+            initiator_flow: 2  # L/min
+            agitator_rpm: 180
+            nitrogen_flow: 5
+
+      - Reaction:
+          duration_range: [1200, 1800]  # 20-30 min
+          setpoints:
+            reactor_temp: 85  # Tight control
+            reactor_pressure_max: 3.5  # bar
+            agitator_rpm: 180
+            jacket_flow: 100  # L/min
+            nitrogen_flow: 5
+          control_strategy:
+            temperature:
+              type: PID
+              kp: 5.0
+              ki: 0.5
+              kd: 1.0
+              output: V001_jacket_valve_position
+            pressure:
+              type: PID
+              kp: 10.0
+              ki: 1.0
+              kd: 2.0
+              output: F002_condenser_flow
+
+      - Hold:
+          duration_range: [300, 600]  # 5-10 min
+          setpoints:
+            reactor_temp: 85
+            agitator_rpm: 150
+            nitrogen_flow: 5
+
+      - Cooling:
+          duration_range: [360, 540]  # 6-9 min
+          setpoints:
+            target_temp: 40  # degC
+            jacket_flow: 120  # L/min (max cooling)
+            condenser_flow: 80
+            agitator_rpm: 120
+
+      - Discharge:
+          duration_range: [300, 480]  # 5-8 min
+          setpoints:
+            discharge_pump_speed: 60  # %
+            agitator_rpm: 80
+            target_level: 5  # %
+
+      - Cleaning:
+          duration_range: [600, 900]  # 10-15 min
+          setpoints:
+            steam_flow: 200
+            agitator_rpm: 100
+            nitrogen_flow: 10
+
+# Reactor physical constants
+reactor_constants:
+  volume_total: 10000  # L
+  heat_capacity: 3.5  # kJ/kg-K (mixture)
+  density_avg: 0.95  # kg/L
+  heat_transfer_area: 35  # m2
+  heat_transfer_coeff_nominal: 500  # W/m2-K
+
+# Reaction kinetics
+reaction_kinetics:
+  delta_H_rxn: -80  # kJ/mol (exothermic)
+  activation_energy: 85  # kJ/mol
+  k0: 1.5e10  # Pre-exponential factor
+  reaction_order_monomer: 1.0
+  reaction_order_initiator: 0.5
+
+# Quality parameters
+quality_specs:
+  conversion_target: [85, 95]  # %
+  molecular_weight_target: [3.5, 6.5]  # proxy units
+  quality_threshold: 0.80  # minimum acceptable

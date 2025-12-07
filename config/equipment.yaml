@@ -1,0 +1,161 @@
+equipment_hierarchy:
+  Plant:
+    name: Polymer Plant
+    units:
+      - Unit_100:
+          name: Polymerization Unit 100
+          lines:
+            - Line_A:
+                name: Production Line A
+                equipment:
+                  - Reactor_R101:
+                      name: Reactor R-101
+                      type: batch_reactor
+                      volume: 10000  # liters
+                      tags:
+                        - T001
+                        - T002
+                        - T003
+                        - P001
+                        - L001
+                        - QI001
+                        - DI001
+                        - AI001
+                        - C001
+                        - M001
+                        - Q001
+
+                  - Cooling_System:
+                      name: Cooling System
+                      type: heat_exchanger
+                      tags:
+                        - T010
+                        - T011
+                        - F001
+                        - V001
+                        - T012
+                        - F002
+                        - P002
+
+                  - Feed_System:
+                      name: Feed System
+                      type: pumping_system
+                      tags:
+                        - F003
+                        - F004
+                        - P003
+                        - F005
+                        - F006
+                        - P004
+                        - F007
+                        - V002
+                        - V003
+
+                  - Agitation_System:
+                      name: Agitation System
+                      type: mixer
+                      tags:
+                        - S001
+                        - P005
+                        - T020
+                        - V004
+                        - X001
+
+                  - Transfer_System:
+                      name: Transfer/Discharge System
+                      type: pumping_system
+                      tags:
+                        - V005
+                        - F011
+                        - P008
+                        - T040
+                        - L002
+
+                  - Safety_System:
+                      name: Safety System
+                      type: safety_interlocks
+                      tags:
+                        - P009
+                        - X002
+                        - P010
+                        - A001
+                        - A002
+
+      - Utilities:
+          name: Utilities
+          systems:
+            - Cooling_Water:
+                tags:
+                  - F008
+                  - T030
+                  - T031
+
+            - Steam:
+                tags:
+                  - F009
+                  - P006
+
+            - Nitrogen:
+                tags:
+                  - F010
+                  - P007
+
+            - Ambient:
+                tags:
+                  - T032
+
+# Equipment dependencies
+dependencies:
+  # Reactor temperature influenced by
+  T001:
+    influenced_by:
+      - F001  # Jacket flow
+      - F003  # Monomer feed
+      - F005  # Initiator feed
+      - S001  # Agitator RPM
+      - F009  # Steam flow
+    influences:
+      - P001  # Pressure
+      - T011  # Jacket outlet temp
+      - QI001  # Viscosity
+      - C001  # Conversion
+
+  # Reactor pressure influenced by
+  P001:
+    influenced_by:
+      - T001  # Temperature
+      - F010  # Nitrogen flow
+      - C001  # Conversion (generates volatiles)
+    influences:
+      - A002  # High pressure alarm
+      - P009  # Relief valve
+
+  # Jacket outlet temp
+  T011:
+    influenced_by:
+      - T001  # Reactor temp
+      - F001  # Jacket flow
+      - T010  # Jacket inlet temp
+
+  # Viscosity
+  QI001:
+    influenced_by:
+      - C001  # Conversion
+      - M001  # Molecular weight
+      - T001  # Temperature
+    influences:
+      - P005  # Agitator power
+
+  # Agitator power
+  P005:
+    influenced_by:
+      - S001  # RPM
+      - QI001  # Viscosity
+      - L001  # Level
+
+  # Conversion
+  C001:
+    influenced_by:
+      - T001  # Temperature
+      - F005  # Initiator feed
+      - S001  # Mixing

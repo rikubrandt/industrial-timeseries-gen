@@ -1,0 +1,749 @@
+problems:
+  - id: PROB001
+    name: Cooling_System_Failure_Complete
+    severity: 5
+    description: Complete cooling system failure - pump trip or valve stuck closed
+    probability_by_phase:
+      Charging: 0.01
+      Inerting: 0.01
+      Heating: 0.02
+      Initiation: 0.03
+      Reaction: 0.08
+      Hold: 0.04
+      Cooling: 0.05
+      Discharge: 0.01
+      Cleaning: 0.01
+    effects:
+      - tag: F001
+        type: set_value
+        value: 0
+        delay: 0
+      - tag: T001
+        type: exponential_increase
+        rate: 0.05  # degC/s
+        delay: 30
+      - tag: P001
+        type: increase
+        magnitude: 1.5  # multiplier
+        delay: 60
+      - tag: A001
+        type: activate
+        delay: 120
+    engineer_notes: |
+      Complete cooling failure indicated by F001_Jacket_Flow dropping to 0 while V001_Jacket_Valve_Position
+      remains >50%. Check for jacket pump trip (look for pump status if available) or control valve failure.
+      Reactor temperature T001 will rise at 0.05-0.15 degC/s depending on phase. During reaction phase,
+      can lead to runaway. Pressure P001 follows temperature rise (vapor pressure correlation).
+      Immediate actions: Stop initiator feed, activate emergency cooling X002, consider emergency venting.
+      Root causes: Pump motor failure, loss of cooling water supply pressure P002, valve actuator failure,
+      control system fault. Prevention: Regular pump maintenance, backup cooling system, high temp alarms.
+
+  - id: PROB002
+    name: Cooling_System_Failure_Partial
+    severity: 3
+    description: Partial cooling degradation - reduced flow or fouling
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.01
+      Heating: 0.03
+      Initiation: 0.04
+      Reaction: 0.12
+      Hold: 0.06
+      Cooling: 0.08
+      Discharge: 0.02
+      Cleaning: 0.02
+    effects:
+      - tag: F001
+        type: reduce
+        magnitude: 0.4  # Reduce to 40% of setpoint
+        delay: 0
+      - tag: T001
+        type: gradual_increase
+        rate: 0.01  # degC/s
+        delay: 60
+      - tag: T011
+        type: increase
+        magnitude: 1.3
+        delay: 30
+    engineer_notes: |
+      Partial cooling degradation shows as F001 reducing to 30-50% of setpoint while valve V001 is fully open.
+      T011_Jacket_Outlet_Temp will increase indicating poor heat removal. Delta-T across jacket (T011-T010)
+      increases. Common causes: Jacket fouling reducing heat transfer coefficient, partial valve obstruction,
+      pump cavitation, cooling water supply temperature T030 higher than normal. Reactor temperature T001 drifts
+      upward slowly (0.01-0.03 degC/s). Quality may be impacted if reaction temperature exceeds control band.
+      Actions: Increase condenser flow F002 to compensate, schedule jacket cleaning, check cooling water supply.
+
+  - id: PROB003
+    name: Runaway_Reaction
+    severity: 5
+    description: Uncontrolled exothermic reaction
+    probability_by_phase:
+      Charging: 0.0
+      Inerting: 0.0
+      Heating: 0.0
+      Initiation: 0.02
+      Reaction: 0.04
+      Hold: 0.01
+      Cooling: 0.0
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: T001
+        type: exponential_increase
+        rate: 0.15  # degC/s accelerating
+        delay: 0
+      - tag: P001
+        type: exponential_increase
+        rate: 0.02  # bar/s
+        delay: 30
+      - tag: A001
+        type: activate
+        delay: 45
+      - tag: A002
+        type: activate
+        delay: 90
+      - tag: P009
+        type: activate  # Relief valve
+        delay: 180
+    engineer_notes: |
+      Runaway reaction is the most critical process safety event. Characterized by rapid, accelerating temperature
+      rise (>5 degC/min and increasing). Reactor temperature T001 increases exponentially due to positive feedback
+      (higher temp → faster reaction → more heat → higher temp). Pressure P001 rises accordingly. Cooling system
+      (F001, F002) at maximum but unable to control. Causes: Initiator overdose (check F006_Initiator_Total),
+      cooling failure during reaction, excessive monomer concentration, contamination with catalyst. Detection:
+      Temperature derivative >0.1 degC/s and accelerating, cooling at max (F001>90%, F002>90%) but T001 still rising.
+      Emergency response: Immediate initiator feed shutoff V003, dump reactor if equipped, activate emergency cooling
+      X002, open nitrogen purge F010 to max, prepare for relief valve opening P009. May require emergency shutdown
+      P010. After incident: Full batch analysis, equipment inspection, review of initiator dosing system.
+
+  - id: PROB004
+    name: Agitator_Bearing_Failure
+    severity: 4
+    description: Bearing degradation leading to agitator trip
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.02
+      Heating: 0.03
+      Initiation: 0.03
+      Reaction: 0.06
+      Hold: 0.04
+      Cooling: 0.03
+      Discharge: 0.02
+      Cleaning: 0.02
+    effects:
+      - tag: T020
+        type: gradual_increase
+        rate: 0.015  # degC/min
+        delay: 0
+      - tag: P005
+        type: gradual_increase
+        rate: 0.005  # kW/min
+        delay: 300
+      - tag: X001
+        type: gradual_increase
+        rate: 0.01  # mm/s per min
+        delay: 600
+      - tag: S001
+        type: trip
+        value: 0
+        delay: 2400  # Trip after 40 min
+    engineer_notes: |
+      Bearing failure develops gradually over 30-60 minutes. Early indicators: T020_Bearing_Temp rising steadily
+      from normal 35-45 degC baseline, crossing 60 degC (warning), then 75 degC (critical). Power draw P005 increases
+      by 10-20% due to increased friction. Vibration X001 increases from normal 1-3 mm/s to >8 mm/s. Motor current
+      V004 also increases. Agitator eventually trips on high bearing temp (typically 85-90 degC). Post-trip effects:
+      Loss of mixing causes temperature stratification (T001, T002, T003 diverge), poor heat transfer (T001 rises
+      even with cooling), potential hot spots. During reaction phase, loss of agitation can cause localized overheating
+      and quality issues. Root causes: Bearing lubrication failure, bearing wear, shaft misalignment, seal failure
+      allowing product contamination. Actions: Immediately reduce agitator speed S001 when T020>60 degC, prepare to
+      abort batch, switch to backup agitator if available. Post-incident: Bearing replacement, alignment check,
+      lubrication system inspection. Prevention: Vibration monitoring, regular bearing inspection, lubrication schedule.
+
+  - id: PROB005
+    name: Monomer_Feed_Pump_Failure
+    severity: 3
+    description: Monomer feed pump failure during charging
+    probability_by_phase:
+      Charging: 0.08
+      Inerting: 0.0
+      Heating: 0.0
+      Initiation: 0.0
+      Reaction: 0.0
+      Hold: 0.0
+      Cooling: 0.0
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: F003
+        type: set_value
+        value: 0
+        delay: 0
+      - tag: P003
+        type: set_value
+        value: 0
+        delay: 0
+      - tag: L001
+        type: stabilize
+        value: current  # Level stops rising
+        delay: 30
+    engineer_notes: |
+      Monomer feed pump failure during charging results in incomplete batch. F003_Monomer_Feed_Flow drops to 0
+      while P003_Monomer_Pump_Speed shows 0% (pump stopped) or >70% (pump running but not delivering). Level L001
+      stops increasing or increases slower than expected. F004_Monomer_Total stops accumulating. V002 valve may be
+      open but no flow. Causes: Pump motor trip, mechanical seal failure, suction line blockage, loss of supply
+      pressure, control system failure. Impact: Under-charged batch leads to off-spec product (high solvent ratio),
+      reduced yield, potentially poor molecular weight distribution. Detection: L001 not reaching target within
+      expected time window, F004 totalizer below recipe setpoint at end of charging. Actions: Check pump status,
+      verify V002 valve open, check monomer supply tank level, restart pump if tripped, extend charging time if
+      supply restored, or abort batch if charge severely incomplete (<80% of target). Prevention: Pump maintenance,
+      supply tank level monitoring, redundant pumps, flow totalizer interlocks.
+
+  - id: PROB006
+    name: Initiator_Dosing_Error_Fast
+    severity: 4
+    description: Initiator dosed too quickly (control valve stuck open)
+    probability_by_phase:
+      Charging: 0.0
+      Inerting: 0.0
+      Heating: 0.0
+      Initiation: 0.06
+      Reaction: 0.03
+      Hold: 0.0
+      Cooling: 0.0
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: F005
+        type: set_value
+        value: 8  # Much higher than normal 2 L/min
+        delay: 0
+      - tag: T001
+        type: rapid_increase
+        rate: 0.08  # degC/s
+        delay: 120
+      - tag: P001
+        type: increase
+        magnitude: 1.4
+        delay: 180
+    engineer_notes: |
+      Initiator overdosing shows F005_Initiator_Flow at 6-10 L/min vs normal 1.5-2.5 L/min. P004_Initiator_Pump_Speed
+      may show >80% or valve V003 stuck open. F006_Initiator_Total accumulates faster than recipe profile. Results in
+      excess initiator concentration causing accelerated reaction. Temperature T001 rises faster than normal
+      (0.05-0.15 degC/s vs normal 0.01-0.02 degC/s). Cooling system struggles to maintain control. Pressure P001 rises.
+      Quality impact: Overdosing typically produces lower molecular weight polymer (M001 below target), broader
+      molecular weight distribution, Q001 quality indicator drops. May approach runaway conditions if severe.
+      Detection: F005 sustained above 4 L/min, F006 totalizer 20%+ above recipe at any time point, temperature
+      acceleration, cooling at max but T001 still rising. Actions: Close V003 initiator valve immediately, reduce
+      reactor temperature setpoint by 2-5 degC to compensate, increase cooling (F001, F002 to max), monitor for
+      runaway indicators. If caught early, batch may be salvageable but off-spec. Causes: Control valve failure,
+      valve actuator fault, flow controller malfunction, operator error. Prevention: Flow totalizer alarms, valve
+      position feedback, redundant flow measurement.
+
+  - id: PROB007
+    name: Initiator_Dosing_Error_Slow
+    severity: 2
+    description: Initiator dosed too slowly (pump/valve issue)
+    probability_by_phase:
+      Charging: 0.0
+      Inerting: 0.0
+      Heating: 0.0
+      Initiation: 0.05
+      Reaction: 0.04
+      Hold: 0.0
+      Cooling: 0.0
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: F005
+        type: set_value
+        value: 0.5  # Much lower than normal 2 L/min
+        delay: 0
+      - tag: C001
+        type: reduce
+        magnitude: 0.7  # Reduced conversion
+        delay: 1800
+    engineer_notes: |
+      Slow initiator dosing shows F005 at 0.3-1.0 L/min vs normal 1.5-2.5 L/min. F006 totalizer lags recipe profile.
+      Reaction proceeds slowly - temperature rise during reaction phase is sluggish or absent, conversion C001 increases
+      slowly, viscosity QI001 remains low. Reaction phase may need extension. Quality impact: Incomplete conversion
+      (<80%), high residual monomer, low molecular weight M001, Q001 quality indicator poor. Economic impact: Low
+      yield, off-spec product requiring rework or disposal, extended batch time. Detection: F005 consistently <1 L/min,
+      F006 totalizer 20%+ below recipe, minimal temperature rise during reaction (dT/dt <0.005 degC/s), low conversion
+      estimate C001 after 2+ hours of reaction. Root causes: Initiator pump mechanical failure, valve partially stuck,
+      supply tank empty, crystallization in feed line, flow meter failure. Actions: Verify initiator supply, check pump
+      operation, open V003 valve fully, increase pump speed P004, may need to extend reaction phase and add supplemental
+      initiator if available. Prevention: Flow totalizer monitoring with alarms, supply tank level interlocks, heat
+      tracing on initiator lines (prevent crystallization).
+
+  - id: PROB008
+    name: Cooling_Water_Supply_Issue
+    severity: 3
+    description: Cooling water supply pressure or temperature deviation
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.01
+      Heating: 0.03
+      Initiation: 0.04
+      Reaction: 0.10
+      Hold: 0.06
+      Cooling: 0.08
+      Discharge: 0.02
+      Cleaning: 0.02
+    effects:
+      - tag: P002
+        type: reduce
+        magnitude: 0.5  # 50% pressure reduction
+        delay: 0
+      - tag: T030
+        type: increase
+        magnitude: 1.4  # Warmer supply water
+        delay: 0
+      - tag: F001
+        type: reduce
+        magnitude: 0.6
+        delay: 30
+      - tag: T001
+        type: gradual_increase
+        rate: 0.02
+        delay: 120
+    engineer_notes: |
+      Cooling water supply issues manifest as P002_Cooling_Supply_Pressure dropping below 2.5 bar (normal 3-5 bar)
+      and/or T030_Cooling_Water_Supply_Temp rising above 22 degC (normal 12-18 degC). Reduced pressure causes lower
+      jacket flow F001 even with V001 fully open. Higher supply temperature reduces cooling effectiveness - notice
+      T011_Jacket_Outlet_Temp is higher but delta-T (T011-T010) is smaller. Net result: Inadequate cooling, reactor
+      temperature T001 drifts upward, especially critical during exothermic reaction phase. Quality impact if T001
+      exceeds control band. Causes: Plant-wide cooling water system issue, cooling tower malfunction, seasonal ambient
+      temperature variation (T032 affects T030), supply pump issues, high demand from other units, heat exchanger
+      fouling on cooling water side. Detection: P002 trending down, T030 trending up, F001 below setpoint despite
+      V001>90%, T001 control difficult. Actions: Maximize condenser flow F002 to compensate, reduce reactor temperature
+      setpoint if possible, slow reaction by reducing agitation S001 slightly, coordinate with plant utilities.
+      May need to slow production rate plant-wide. Prevention: Cooling water system monitoring, seasonal planning,
+      cooling tower maintenance, redundant capacity.
+
+  - id: PROB009
+    name: Pressure_Relief_Event
+    severity: 4
+    description: Reactor overpressure causing relief valve opening
+    probability_by_phase:
+      Charging: 0.0
+      Inerting: 0.01
+      Heating: 0.02
+      Initiation: 0.03
+      Reaction: 0.06
+      Hold: 0.02
+      Cooling: 0.01
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: P001
+        type: set_value
+        value: 4.5  # Relief setpoint
+        delay: 0
+      - tag: P009
+        type: activate
+        delay: 0
+      - tag: A002
+        type: activate
+        delay: -10  # Alarm before relief
+      - tag: L001
+        type: gradual_decrease
+        rate: 0.1  # % per second
+        delay: 10
+    engineer_notes: |
+      Pressure relief event indicates P001 exceeded relief valve setpoint (~4.5 bar). A002_High_Pressure_Alarm activates
+      first (typically 4.2 bar), followed by P009_Relief_Valve_Status opening. Relief valve vents reactor contents
+      (vapor/liquid) to containment/flare system. Observable effects: P001 peaks then drops rapidly, L001 decreases
+      as material is vented, potential temperature drop T001 due to flash evaporation, nitrogen flow F010 may spike if
+      relief is brief and operators add nitrogen to restore pressure. Causes: Cooling failure during reaction (check
+      F001, F002), runaway reaction (check T001 rate of rise), nitrogen overpressure (F010 too high), blocked vapor
+      space, temperature excursion, initiator overdose. Safety implications: Loss of containment, potential release
+      of hazardous materials, requires incident investigation. Quality/yield impact: Material loss, off-spec product,
+      batch typically aborted. Detection: P001>4.0 bar trending up, A002 alarm, P009 status change, sudden L001 drop.
+      Actions: Immediate - stop all feeds (V002, V003 close), maximize cooling (F001, F002), reduce agitation if safe,
+      investigate root cause before relief reseats. Post-event: Full equipment inspection, relief system check,
+      batch disposal, incident report. Prevention: Robust pressure control, high pressure alarms with adequate time
+      to respond, cooling system redundancy, regular relief valve testing.
+
+  - id: PROB010
+    name: Fouling_Heat_Transfer_Degradation
+    severity: 2
+    description: Gradual fouling reducing heat transfer efficiency
+    probability_by_phase:
+      Charging: 0.01
+      Inerting: 0.01
+      Heating: 0.02
+      Initiation: 0.02
+      Reaction: 0.08
+      Hold: 0.06
+      Cooling: 0.05
+      Discharge: 0.02
+      Cleaning: 0.0
+    effects:
+      - tag: T011
+        type: gradual_increase
+        rate: 0.005  # degC/min
+        delay: 600
+      - tag: T001
+        type: gradual_increase
+        rate: 0.003  # degC/min
+        delay: 1200
+    engineer_notes: |
+      Fouling develops slowly over hours or across multiple batches. Heat transfer coefficient degrades from 500 W/m2-K
+      to 200-350 W/m2-K. Observable in single batch: T011_Jacket_Outlet_Temp gradually rising throughout reaction phase
+      even though F001_Jacket_Flow constant and T010_Inlet_Temp stable. Delta-T across jacket (T011-T010) increases
+      because jacket is removing less heat despite higher temperature difference. Reactor temperature T001 becomes
+      harder to control - more valve action (V001 fluctuates more) for same temp control. Trend over batches: Each
+      successive batch shows higher T011 and poorer T001 control. Quality impact: Temperature excursions lead to broader
+      molecular weight distribution, more frequent off-spec batches. Causes: Polymer deposition on jacket walls,
+      crystallization, protein buildup (in bio processes), corrosion products, inadequate cleaning between batches.
+      Detection: T011 higher than historical baseline for same conditions, T001 control loop more active (V001 higher
+      variance), heating/cooling takes longer. Actions: Schedule jacket cleaning (mechanical or chemical), verify CIP
+      effectiveness, may need to reduce production setpoints to compensate. Long-term: Jacket inspection, enhanced
+      cleaning procedures, anti-fouling additives. Prevention: Proper CIP procedures in cleaning phase, regular jacket
+      inspection, avoid temperature excursions that promote fouling.
+
+  - id: PROB011
+    name: Contamination_Moisture
+    severity: 3
+    description: Moisture contamination affecting reaction
+    probability_by_phase:
+      Charging: 0.04
+      Inerting: 0.02
+      Heating: 0.02
+      Initiation: 0.03
+      Reaction: 0.04
+      Hold: 0.02
+      Cooling: 0.01
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: C001
+        type: reduce
+        magnitude: 0.75  # 75% of normal conversion
+        delay: 1800
+      - tag: M001
+        type: reduce
+        magnitude: 0.8
+        delay: 2400
+      - tag: Q001
+        type: reduce
+        magnitude: 0.85
+        delay: 3000
+    engineer_notes: |
+      Moisture contamination is insidious - not directly measured but affects reaction kinetics and product quality.
+      Water can enter via inadequate inerting (F010 nitrogen purge insufficient during inerting phase), leak in
+      nitrogen system, residual water in reactor after cleaning, moisture in raw materials. Effects: Water reacts with
+      initiator reducing effectiveness, terminates growing polymer chains leading to low molecular weight M001,
+      reduces conversion C001. Observable: Reaction proceeds sluggishly despite proper initiator dosing (F006 on target),
+      temperature rise during reaction is lower than expected, conversion C001 plateaus at 65-85% vs target 90-95%,
+      viscosity QI001 remains low, M001 molecular weight proxy below target, Q001 quality indicator poor. Detection:
+      Compare batch performance to historical baseline - if initiator dose normal (F006) but conversion low and MW low,
+      suspect contamination. Check inerting phase - was F010 nitrogen flow adequate? Was nitrogen purge time sufficient?
+      Check P007 nitrogen pressure for possible leak. Root causes: Inadequate inerting procedure, nitrogen system leak,
+      incomplete reactor drying after cleaning, moisture in monomer or solvent supply. Actions: For current batch -
+      limited options, may extend reaction time or add supplemental initiator if available. Prevention: Strict inerting
+      procedures (F010>20 Nm3/hr for full duration), nitrogen quality monitoring, moisture analyzers on raw materials,
+      proper reactor drying after CIP, pressure decay test on nitrogen system. Post-batch: Investigate potential
+      moisture sources, verify nitrogen system integrity, review inerting logs.
+
+  - id: PROB012
+    name: Contamination_Oxygen
+    severity: 3
+    description: Oxygen contamination inhibiting polymerization
+    probability_by_phase:
+      Charging: 0.03
+      Inerting: 0.05
+      Heating: 0.02
+      Initiation: 0.03
+      Reaction: 0.05
+      Hold: 0.02
+      Cooling: 0.01
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: C001
+        type: reduce
+        magnitude: 0.65  # Severe impact on conversion
+        delay: 1800
+      - tag: M001
+        type: reduce
+        magnitude: 0.7
+        delay: 2400
+    engineer_notes: |
+      Oxygen is a potent polymerization inhibitor. Even small amounts (10s of ppm) severely impact reaction. Sources:
+      Incomplete inerting (inerting phase too short, F010 flow too low, poor purge design), nitrogen system air ingress,
+      leak in reactor (pulls in air when under vacuum), oxygen in raw materials. Effects: Oxygen scavenges free radicals
+      that drive polymerization, dramatically slowing or stopping reaction. Symptoms: Very low or zero conversion C001
+      despite proper initiator addition, minimal temperature rise during reaction phase (reaction not proceeding),
+      viscosity QI001 stays near solvent baseline, M001 very low, essentially batch failure. Detection: Reaction phase
+      shows no typical temperature exotherm, conversion C001<40% after 2+ hours, all other parameters normal (temperature
+      setpoint, cooling, initiator dose). Inerting phase data: Was F010 nitrogen flow <15 Nm3/hr? Was inerting time
+      <10 min? Check for nitrogen system pressure P007 fluctuations indicating leak. Compare nitrogen consumption
+      (F010 totalizer) to typical batches. Actions: Current batch likely unsalvageable, must be discarded. Investigation:
+      Oxygen analyzer on nitrogen supply, pressure decay test on reactor, verify inerting procedure was followed,
+      check for maintenance work that could have introduced leak. Prevention: Rigorous inerting (F010>25 Nm3/hr for
+      15+ min), oxygen monitoring, nitrogen quality certification, reactor pressure test between batches, positive
+      nitrogen pressure during charging to prevent air ingress.
+
+  - id: PROB013
+    name: Valve_Stuck_Open
+    severity: 3
+    description: Control valve stuck in open position
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.02
+      Heating: 0.03
+      Initiation: 0.02
+      Reaction: 0.05
+      Hold: 0.03
+      Cooling: 0.03
+      Discharge: 0.02
+      Cleaning: 0.02
+    effects:
+      - tag: V001
+        type: set_value
+        value: 100  # Stuck open
+        delay: 0
+      - tag: F001
+        type: set_value
+        value: 150  # Max flow
+        delay: 10
+      - tag: T001
+        type: gradual_decrease
+        rate: 0.02  # Overcooling
+        delay: 30
+    engineer_notes: |
+      Valve stuck open (typically jacket valve V001) shows valve position at 90-100% when controller commands <50%.
+      Flow F001 is maximum regardless of control action. Results in loss of temperature control. If stuck during
+      heating/reaction: Overcooling, reactor temperature T001 drops or cannot reach setpoint, requires steam F009 to
+      compensate, poor reaction control, extended batch time. If stuck during cooling: Actually helpful initially,
+      but cannot reduce cooling when temperature approaches setpoint, temperature undershoots, requires reheating.
+      Detection: V001 position feedback doesn't match controller output, F001 at max when controller shows <50%,
+      temperature control poor (large error between setpoint and T001), controller saturates opposite direction trying
+      to compensate. Root causes: Valve actuator failure, mechanical jam, positioner fault, air supply issue to
+      pneumatic valve, control signal failure. Actions: Switch to manual control if possible, use alternate control
+      method (steam for heating, condenser for cooling), reduce production rate, adjust setpoints to compensate.
+      Maintenance: Inspect valve actuator, check air supply pressure, test positioner calibration. May need to abort
+      batch to repair. Prevention: Regular valve maintenance and testing, valve position feedback alarms (deviation
+      >10% for >1 min), redundant control valves for critical loops.
+
+  - id: PROB014
+    name: Valve_Stuck_Closed
+    severity: 4
+    description: Control valve stuck in closed position
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.02
+      Heating: 0.03
+      Initiation: 0.02
+      Reaction: 0.06
+      Hold: 0.03
+      Cooling: 0.03
+      Discharge: 0.02
+      Cleaning: 0.02
+    effects:
+      - tag: V001
+        type: set_value
+        value: 0  # Stuck closed
+        delay: 0
+      - tag: F001
+        type: set_value
+        value: 0  # No flow
+        delay: 10
+      - tag: T001
+        type: rapid_increase
+        rate: 0.08
+        delay: 30
+    engineer_notes: |
+      Valve stuck closed (jacket valve V001) is more dangerous than stuck open. Valve position shows 0-10% when
+      controller commands >50%. Flow F001 is zero or minimal. Results in complete loss of cooling. During reaction:
+      Critical - no heat removal, temperature T001 rises uncontrolled, can lead to runaway. During cooling: Cannot
+      cool batch, extended cycle time, potential quality impact. Detection: V001 stuck at 0% with high controller
+      demand, F001 zero or very low, temperature rising or not responding to control. A001_High_Temp_Alarm likely.
+      Emergency response during reaction: Immediately stop initiator feed V003, activate emergency cooling X002,
+      reduce agitation (reduces mixing efficiency, slows reaction), increase condenser flow F002 to max, may need
+      emergency vent or relief. For stuck closed V001: Try to use condenser F002 alone, switch to backup cooling if
+      available, extend cooling time. Root causes: Same as stuck open - actuator failure, mechanical jam, loss of air
+      supply, frozen valve. Actions: Emergency cooling activation, stop reaction if possible (stop feeds), maintenance
+      to repair valve. If during reaction and cannot repair quickly: Abort batch, emergency cooling, controlled
+      venting. Prevention: Critical valve redundancy, backup cooling systems, rapid maintenance response, fail-safe
+      valve design (fail to position that provides cooling), regular valve stroking tests.
+
+  - id: PROB015
+    name: Temperature_Sensor_Drift
+    severity: 2
+    description: Reactor temperature sensor drift causing control issues
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.02
+      Heating: 0.03
+      Initiation: 0.03
+      Reaction: 0.06
+      Hold: 0.04
+      Cooling: 0.03
+      Discharge: 0.02
+      Cleaning: 0.02
+    effects:
+      - tag: T001
+        type: drift
+        rate: 0.002  # degC/min upward drift
+        delay: 0
+    engineer_notes: |
+      Temperature sensor drift causes T001 to read incorrectly, but actual reactor temperature is different. Sensor
+      reads high: Controller thinks reactor is hot, reduces cooling (V001 closes, F001 drops), actual temperature
+      rises, dangerous during reaction. Sensor reads low: Controller thinks reactor is cool, increases cooling, actual
+      temperature drops, poor reaction kinetics. Detection is subtle: Compare T001, T002, T003 (top/mid/bottom temps)
+      - if normally agree within 2 degC but now diverge >5 degC, suspect sensor issue on outlier. Check T001 vs T011
+      jacket outlet - if T011>T001 which is physically impossible (jacket can't be hotter than reactor in cooling
+      mode), sensor error. Compare to historical batch profiles at same phase. Validation: Use portable calibrated
+      thermometer if safe. Quality impact: If sensor drifts during reaction, actual temperature differs from setpoint,
+      affects conversion C001 and molecular weight M001, Q001 drops. Root causes: Sensor degradation, thermowell fouling,
+      wiring issues, transmitter failure, moisture in junction box. Actions: If multiple sensors (T001, T002, T003),
+      switch control to known good sensor. Adjust setpoint to compensate if drift direction and magnitude known.
+      Schedule sensor replacement/calibration. Post-batch: Sensor calibration check, thermowell inspection, transmitter
+      testing. Prevention: Regular sensor calibration (quarterly), redundant sensors, cross-checking logic, trending
+      to catch drift early.
+
+  - id: PROB016
+    name: Incomplete_Inerting
+    severity: 3
+    description: Inadequate nitrogen purge leaving residual oxygen
+    probability_by_phase:
+      Charging: 0.0
+      Inerting: 0.08
+      Heating: 0.01
+      Initiation: 0.02
+      Reaction: 0.03
+      Hold: 0.0
+      Cooling: 0.0
+      Discharge: 0.0
+      Cleaning: 0.0
+    effects:
+      - tag: F010
+        type: reduce
+        magnitude: 0.5  # Only half the required nitrogen flow
+        delay: 0
+      - tag: C001
+        type: reduce
+        magnitude: 0.75
+        delay: 3600
+    engineer_notes: |
+      Incomplete inerting during inerting phase leaves oxygen in reactor which later inhibits polymerization. Inerting
+      phase requires F010>20 Nm3/hr for 15-20 minutes to purge oxygen to <50 ppm. Problem shows: F010 at 8-15 Nm3/hr
+      (too low) or inerting phase <10 min (too short) or P007 nitrogen pressure low indicating supply issue. Immediate
+      impact: None - problem emerges later during reaction. Reaction phase indicators: Low conversion C001 (60-80% vs
+      target 90-95%), sluggish reaction (minimal temperature rise), low viscosity QI001, poor molecular weight M001.
+      Similar symptoms to PROB012 oxygen contamination. Detection: Review inerting phase data - was F010 adequate?
+      Was duration sufficient? Calculate total nitrogen purge volume and compare to reactor volume (need 5-8 volume
+      changes). Prevention: Automated inerting procedures with minimum flow and time interlocks, nitrogen flow
+      totalizer, oxygen analyzer if critical process, operator training. If caught during inerting: Extend inerting
+      phase, increase F010 to >25 Nm3/hr, verify P007 pressure adequate. If discovered during reaction (low conversion):
+      Batch may be salvageable with extended reaction time, supplemental initiator, higher temperature, but quality
+      likely off-spec. Root causes: Operator error (skipped or shortened inerting), nitrogen supply issue (low P007),
+      flow controller malfunction, inadequate procedures.
+
+  - id: PROB017
+    name: Poor_Mixing_Dead_Zones
+    severity: 3
+    description: Inadequate mixing causing temperature stratification
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.01
+      Heating: 0.03
+      Initiation: 0.02
+      Reaction: 0.08
+      Hold: 0.04
+      Cooling: 0.03
+      Discharge: 0.02
+      Cleaning: 0.01
+    effects:
+      - tag: S001
+        type: reduce
+        magnitude: 0.6  # Reduced to 60% of setpoint
+        delay: 0
+      - tag: T001
+        type: gradual_increase
+        rate: 0.01
+        delay: 300
+      - tag: P005
+        type: reduce
+        magnitude: 0.6
+        delay: 0
+    engineer_notes: |
+      Poor mixing shows as temperature stratification between T001 (top), T002 (mid), T003 (bottom). Normal operation:
+      All three within 1-3 degC. Poor mixing: Diverge to >8 degC difference. Causes: Low agitator speed S001 (<100 RPM
+      in full reactor), agitator degraded performance (damaged impeller, shaft misalignment), high viscosity QI001
+      limiting mixing (>1000 cP), improper impeller design, low level L001 (<40% - impeller not fully submerged).
+      Effects during reaction: Hot spots cause localized temperature excursions and side reactions, dead zones with
+      unreacted monomer, poor heat transfer (heat generated in bulk can't reach jacket efficiently, T001 rises even
+      with good cooling F001), uneven initiator distribution, broad molecular weight distribution M001, Q001 quality
+      poor. Power draw P005 lower than expected for current S001 (indicates impeller not engaging fluid properly).
+      Detection: T001-T002-T003 spread >5 degC, poor temperature control (T001 oscillates or drifts), low P005 for
+      given S001, conversion C001 lower than expected. Actions: Increase agitator speed S001 to maximum safe value,
+      verify S001 setpoint being achieved (check motor, VFD), reduce reactor temperature setpoint by 3-5 degC to
+      provide safety margin, extend reaction time. Post-batch: Inspect agitator impeller, check shaft alignment, verify
+      impeller clearances, review viscosity vs agitator design limits. Prevention: Maintain adequate agitation throughout
+      batch (S001>150 RPM during reaction), monitor T001/T002/T003 spread, design agitator for maximum expected
+      viscosity, consider multiple impellers for tall reactors.
+
+  - id: PROB018
+    name: Steam_Supply_Fluctuation
+    severity: 2
+    description: Steam pressure or flow fluctuation affecting heating
+    probability_by_phase:
+      Charging: 0.02
+      Inerting: 0.01
+      Heating: 0.08
+      Initiation: 0.03
+      Reaction: 0.02
+      Hold: 0.01
+      Cooling: 0.0
+      Discharge: 0.0
+      Cleaning: 0.03
+    effects:
+      - tag: P006
+        type: fluctuate
+        magnitude: 0.5  # +/- 50% of normal
+        delay: 0
+      - tag: F009
+        type: fluctuate
+        magnitude: 0.6
+        delay: 10
+      - tag: T001
+        type: fluctuate
+        magnitude: 1.05  # Small fluctuations
+        delay: 60
+    engineer_notes: |
+      Steam supply issues manifest during heating phase and cleaning. P006_Steam_Pressure fluctuates (normal 6-8 bar,
+      drops to 3-5 bar or spikes to 10-12 bar). F009_Steam_Flow varies accordingly. During heating phase: Inconsistent
+      heating rate, T001 takes longer to reach setpoint or oscillates, may timeout on heating phase. During cleaning:
+      Inadequate CIP temperature, poor cleaning effectiveness leading to fouling in next batch. Causes: Plant-wide
+      steam demand fluctuation (other units), boiler issues, steam trap failures, pressure control valve problems,
+      seasonal variations. Detection: P006 trending outside 6-8 bar range, F009 fluctuating when constant flow needed,
+      extended heating time in batch logs, temperature ramp rate <0.5 degC/min vs typical 1-2 degC/min. Impact: Extended
+      cycle time (heating takes 40-50 min vs normal 20-30 min), potential batch delays, inadequate cleaning if during
+      CIP. Quality impact: Usually minor unless heating failures, but repeated poor cleaning leads to fouling PROB010.
+      Actions: Coordinate with plant utilities, adjust heating phase timing, use backup heating if available, reduce
+      concurrent steam demand. If P006<4 bar: May need to abort heating and wait for steam restoration. Prevention:
+      Steam system capacity planning, backup boilers, steam pressure monitoring and alarms, demand management across
+      plant.
+
+# Global problem injection settings
+injection_settings:
+  target_problem_rate: 0.18  # 18% of batches will have at least one problem
+  max_problems_per_batch: 2  # Maximum simultaneous problems
+  problem_duration_multiplier: [0.8, 1.5]  # Problems last 80-150% of phase duration
+  severity_weights:
+    1: 0.1  # Low severity less likely
+    2: 0.25
+    3: 0.35
+    4: 0.20
+    5: 0.10  # Critical problems rare
+
+# Templates for engineer notes
+note_templates:
+  detection: "Observable in data: {symptoms}"
+  root_cause: "Root cause: {causes}"
+  immediate_action: "Immediate actions: {actions}"
+  prevention: "Prevention: {preventive_measures}"
+  impact: "Impact: {quality_impact}, {safety_impact}, {economic_impact}"

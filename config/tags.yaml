@@ -1,0 +1,608 @@
+tags:
+  # REACTOR (8 tags)
+  - id: T001
+    name: Reactor_Temp_Top
+    description: Reactor temperature at top zone
+    unit: degC
+    equipment: Reactor_R101
+    min_val: -10
+    max_val: 200
+    normal_range: [20, 120]
+    type: analog
+    noise_std: 0.3
+    response_time: 2.0
+
+  - id: T002
+    name: Reactor_Temp_Mid
+    description: Reactor temperature at middle zone
+    unit: degC
+    equipment: Reactor_R101
+    min_val: -10
+    max_val: 200
+    normal_range: [20, 120]
+    type: analog
+    noise_std: 0.3
+    response_time: 2.5
+
+  - id: T003
+    name: Reactor_Temp_Bottom
+    description: Reactor temperature at bottom zone
+    unit: degC
+    equipment: Reactor_R101
+    min_val: -10
+    max_val: 200
+    normal_range: [20, 120]
+    type: analog
+    noise_std: 0.3
+    response_time: 3.0
+
+  - id: P001
+    name: Reactor_Pressure
+    description: Reactor pressure
+    unit: bar
+    equipment: Reactor_R101
+    min_val: 0
+    max_val: 10
+    normal_range: [0.5, 4.5]
+    type: analog
+    noise_std: 0.02
+    response_time: 1.0
+
+  - id: L001
+    name: Reactor_Level
+    description: Reactor liquid level
+    unit: percent
+    equipment: Reactor_R101
+    min_val: 0
+    max_val: 100
+    normal_range: [10, 90]
+    type: analog
+    noise_std: 0.5
+    response_time: 2.0
+
+  - id: QI001
+    name: Reactor_Viscosity
+    description: Reactor contents viscosity
+    unit: cP
+    equipment: Reactor_R101
+    min_val: 0.5
+    max_val: 5000
+    normal_range: [1, 500]
+    type: analog
+    noise_std: 5.0
+    response_time: 5.0
+
+  - id: DI001
+    name: Reactor_Density
+    description: Reactor contents density
+    unit: kg_per_L
+    equipment: Reactor_R101
+    min_val: 0.5
+    max_val: 1.5
+    normal_range: [0.8, 1.2]
+    type: analog
+    noise_std: 0.002
+    response_time: 3.0
+
+  - id: AI001
+    name: Reactor_pH
+    description: Reactor pH
+    unit: pH
+    equipment: Reactor_R101
+    min_val: 0
+    max_val: 14
+    normal_range: [5, 9]
+    type: analog
+    noise_std: 0.1
+    response_time: 5.0
+
+  # COOLING SYSTEM (7 tags)
+  - id: T010
+    name: Jacket_Inlet_Temp
+    description: Cooling jacket inlet temperature
+    unit: degC
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 100
+    normal_range: [5, 25]
+    type: analog
+    noise_std: 0.2
+    response_time: 1.0
+
+  - id: T011
+    name: Jacket_Outlet_Temp
+    description: Cooling jacket outlet temperature
+    unit: degC
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 150
+    normal_range: [10, 100]
+    type: analog
+    noise_std: 0.3
+    response_time: 2.0
+
+  - id: F001
+    name: Jacket_Flow
+    description: Cooling jacket flow rate
+    unit: L_per_min
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 200
+    normal_range: [20, 150]
+    type: analog
+    noise_std: 1.0
+    response_time: 1.5
+
+  - id: V001
+    name: Jacket_Valve_Position
+    description: Jacket control valve position
+    unit: percent
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 100]
+    type: analog
+    noise_std: 0.5
+    response_time: 0.5
+
+  - id: T012
+    name: Condenser_Inlet_Temp
+    description: Condenser inlet temperature
+    unit: degC
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 150
+    normal_range: [20, 100]
+    type: analog
+    noise_std: 0.3
+    response_time: 2.0
+
+  - id: F002
+    name: Condenser_Flow
+    description: Condenser cooling water flow
+    unit: L_per_min
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 150
+    normal_range: [10, 100]
+    type: analog
+    noise_std: 0.8
+    response_time: 1.5
+
+  - id: P002
+    name: Cooling_Supply_Pressure
+    description: Cooling water supply pressure
+    unit: bar
+    equipment: Cooling_System
+    min_val: 0
+    max_val: 10
+    normal_range: [2, 6]
+    type: analog
+    noise_std: 0.05
+    response_time: 1.0
+
+  # FEED SYSTEM (9 tags)
+  - id: F003
+    name: Monomer_Feed_Flow
+    description: Monomer feed flow rate
+    unit: L_per_min
+    equipment: Feed_System
+    min_val: 0
+    max_val: 150
+    normal_range: [0, 100]
+    type: analog
+    noise_std: 0.5
+    response_time: 1.0
+
+  - id: F004
+    name: Monomer_Total
+    description: Monomer totalizer
+    unit: L
+    equipment: Feed_System
+    min_val: 0
+    max_val: 10000
+    normal_range: [0, 5000]
+    type: analog
+    noise_std: 0.1
+    response_time: 0.0
+
+  - id: P003
+    name: Monomer_Pump_Speed
+    description: Monomer pump speed
+    unit: percent
+    equipment: Feed_System
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 100]
+    type: analog
+    noise_std: 0.3
+    response_time: 0.5
+
+  - id: F005
+    name: Initiator_Feed_Flow
+    description: Initiator feed flow rate
+    unit: L_per_min
+    equipment: Feed_System
+    min_val: 0
+    max_val: 10
+    normal_range: [0, 5]
+    type: analog
+    noise_std: 0.05
+    response_time: 1.0
+
+  - id: F006
+    name: Initiator_Total
+    description: Initiator totalizer
+    unit: L
+    equipment: Feed_System
+    min_val: 0
+    max_val: 500
+    normal_range: [0, 200]
+    type: analog
+    noise_std: 0.01
+    response_time: 0.0
+
+  - id: P004
+    name: Initiator_Pump_Speed
+    description: Initiator pump speed
+    unit: percent
+    equipment: Feed_System
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 100]
+    type: analog
+    noise_std: 0.3
+    response_time: 0.5
+
+  - id: F007
+    name: Solvent_Feed_Flow
+    description: Solvent feed flow rate
+    unit: L_per_min
+    equipment: Feed_System
+    min_val: 0
+    max_val: 200
+    normal_range: [0, 150]
+    type: analog
+    noise_std: 0.8
+    response_time: 1.0
+
+  - id: V002
+    name: Monomer_Inlet_Valve
+    description: Monomer inlet valve state
+    unit: binary
+    equipment: Feed_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 1]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  - id: V003
+    name: Initiator_Inlet_Valve
+    description: Initiator inlet valve state
+    unit: binary
+    equipment: Feed_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 1]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  # AGITATION (5 tags)
+  - id: S001
+    name: Agitator_RPM
+    description: Agitator speed
+    unit: RPM
+    equipment: Agitation_System
+    min_val: 0
+    max_val: 500
+    normal_range: [50, 300]
+    type: analog
+    noise_std: 2.0
+    response_time: 1.0
+
+  - id: P005
+    name: Agitator_Power
+    description: Agitator motor power draw
+    unit: kW
+    equipment: Agitation_System
+    min_val: 0
+    max_val: 100
+    normal_range: [5, 50]
+    type: analog
+    noise_std: 0.5
+    response_time: 0.5
+
+  - id: T020
+    name: Agitator_Bearing_Temp
+    description: Agitator bearing temperature
+    unit: degC
+    equipment: Agitation_System
+    min_val: 0
+    max_val: 150
+    normal_range: [20, 60]
+    type: analog
+    noise_std: 0.5
+    response_time: 10.0
+
+  - id: V004
+    name: Agitator_Motor_Current
+    description: Agitator motor current draw
+    unit: A
+    equipment: Agitation_System
+    min_val: 0
+    max_val: 200
+    normal_range: [10, 100]
+    type: analog
+    noise_std: 1.0
+    response_time: 0.2
+
+  - id: X001
+    name: Agitator_Vibration
+    description: Agitator vibration
+    unit: mm_per_s
+    equipment: Agitation_System
+    min_val: 0
+    max_val: 50
+    normal_range: [0.5, 5]
+    type: analog
+    noise_std: 0.2
+    response_time: 0.5
+
+  # UTILITIES (8 tags)
+  - id: F008
+    name: Cooling_Water_Flow
+    description: Plant cooling water flow
+    unit: m3_per_hr
+    equipment: Utilities
+    min_val: 0
+    max_val: 100
+    normal_range: [5, 50]
+    type: analog
+    noise_std: 0.5
+    response_time: 2.0
+
+  - id: T030
+    name: Cooling_Water_Supply_Temp
+    description: Cooling water supply temperature
+    unit: degC
+    equipment: Utilities
+    min_val: 0
+    max_val: 40
+    normal_range: [10, 25]
+    type: analog
+    noise_std: 0.3
+    response_time: 5.0
+
+  - id: T031
+    name: Cooling_Water_Return_Temp
+    description: Cooling water return temperature
+    unit: degC
+    equipment: Utilities
+    min_val: 0
+    max_val: 60
+    normal_range: [15, 40]
+    type: analog
+    noise_std: 0.3
+    response_time: 5.0
+
+  - id: F009
+    name: Steam_Flow
+    description: Steam flow rate
+    unit: kg_per_hr
+    equipment: Utilities
+    min_val: 0
+    max_val: 1000
+    normal_range: [0, 500]
+    type: analog
+    noise_std: 5.0
+    response_time: 1.0
+
+  - id: P006
+    name: Steam_Pressure
+    description: Steam supply pressure
+    unit: bar
+    equipment: Utilities
+    min_val: 0
+    max_val: 20
+    normal_range: [5, 10]
+    type: analog
+    noise_std: 0.1
+    response_time: 1.0
+
+  - id: F010
+    name: Nitrogen_Flow
+    description: Nitrogen flow rate
+    unit: Nm3_per_hr
+    equipment: Utilities
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 50]
+    type: analog
+    noise_std: 0.5
+    response_time: 1.0
+
+  - id: P007
+    name: Nitrogen_Pressure
+    description: Nitrogen supply pressure
+    unit: bar
+    equipment: Utilities
+    min_val: 0
+    max_val: 15
+    normal_range: [3, 8]
+    type: analog
+    noise_std: 0.05
+    response_time: 1.0
+
+  - id: T032
+    name: Ambient_Temp
+    description: Ambient temperature
+    unit: degC
+    equipment: Utilities
+    min_val: -20
+    max_val: 50
+    normal_range: [15, 30]
+    type: analog
+    noise_std: 0.5
+    response_time: 60.0
+
+  # DISCHARGE/TRANSFER (5 tags)
+  - id: V005
+    name: Discharge_Valve
+    description: Discharge valve state
+    unit: binary
+    equipment: Transfer_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 1]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.2
+
+  - id: F011
+    name: Discharge_Flow
+    description: Discharge flow rate
+    unit: L_per_min
+    equipment: Transfer_System
+    min_val: 0
+    max_val: 200
+    normal_range: [0, 150]
+    type: analog
+    noise_std: 1.0
+    response_time: 1.5
+
+  - id: P008
+    name: Discharge_Pump_Speed
+    description: Discharge pump speed
+    unit: percent
+    equipment: Transfer_System
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 100]
+    type: analog
+    noise_std: 0.5
+    response_time: 0.5
+
+  - id: T040
+    name: Product_Temp
+    description: Product temperature
+    unit: degC
+    equipment: Transfer_System
+    min_val: 0
+    max_val: 150
+    normal_range: [20, 100]
+    type: analog
+    noise_std: 0.3
+    response_time: 3.0
+
+  - id: L002
+    name: Product_Tank_Level
+    description: Product tank level
+    unit: percent
+    equipment: Transfer_System
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 95]
+    type: analog
+    noise_std: 0.5
+    response_time: 2.0
+
+  # SAFETY/EMERGENCY (5 tags)
+  - id: P009
+    name: Relief_Valve_Status
+    description: Pressure relief valve status
+    unit: binary
+    equipment: Safety_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 0]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  - id: X002
+    name: Emergency_Cooling_Active
+    description: Emergency cooling system active
+    unit: binary
+    equipment: Safety_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 0]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  - id: P010
+    name: Emergency_Stop_Status
+    description: Emergency stop status
+    unit: binary
+    equipment: Safety_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 0]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  - id: A001
+    name: High_Temp_Alarm
+    description: High temperature alarm
+    unit: binary
+    equipment: Safety_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 0]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  - id: A002
+    name: High_Pressure_Alarm
+    description: High pressure alarm
+    unit: binary
+    equipment: Safety_System
+    min_val: 0
+    max_val: 1
+    normal_range: [0, 0]
+    type: digital
+    noise_std: 0.0
+    response_time: 0.1
+
+  # PROCESS QUALITY (3 tags)
+  - id: C001
+    name: Conversion_Estimate
+    description: Monomer conversion estimate
+    unit: percent
+    equipment: Reactor_R101
+    min_val: 0
+    max_val: 100
+    normal_range: [0, 95]
+    type: analog
+    noise_std: 1.0
+    response_time: 10.0
+
+  - id: M001
+    name: Molecular_Weight_Proxy
+    description: Molecular weight proxy (viscosity-based)
+    unit: dimensionless
+    equipment: Reactor_R101
+    min_val: 0
+    max_val: 10
+    normal_range: [1, 8]
+    type: analog
+    noise_std: 0.1
+    response_time: 10.0
+
+  - id: Q001
+    name: Quality_Indicator
+    description: Overall quality indicator
+    unit: dimensionless
+    equipment: Reactor_R101
+    min_val: 0
+    max_val: 1
+    normal_range: [0.7, 1.0]
+    type: analog
+    noise_std: 0.02
+    response_time: 10.0
