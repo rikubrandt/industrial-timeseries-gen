@@ -61,7 +61,7 @@ def create_knowledge_graph(config_dir, output_dir):
                   equipment=tag.equipment,
                   min_val=tag.min_val,
                   max_val=tag.max_val,
-                  normal_range=list(tag.normal_range),
+                  normal_range=str(tag.normal_range),  # Convert to string for GraphML compatibility
                   tag_type=tag.type)
 
     # 2. Add equipment nodes from tag equipment field

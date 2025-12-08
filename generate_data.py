@@ -280,8 +280,14 @@ class BatchGenerator:
         self.cumulative_batches = 0
         self.sensor_drift = {}
 
-    def generate_batch(self, batch_id, inject_problems=False):
-        """Generate data for one batch"""
+    def generate_batch(self, batch_id, inject_problems=False, start_timestamp=None):
+        """Generate data for one batch
+
+        Args:
+            batch_id: Batch identifier number
+            inject_problems: Whether to inject problems into this batch
+            start_timestamp: Starting timestamp for the batch (if None, calculated from batch_id)
+        """
         state = ReactorState()
         data_rows = []
 
@@ -308,7 +314,11 @@ class BatchGenerator:
 
         state.ambient_temp = self.ambient_base
 
-        timestamp = datetime(2024, 1, 1) + timedelta(days=batch_id * 2)
+        # Use provided timestamp or calculate from batch_id (legacy behavior)
+        if start_timestamp is None:
+            timestamp = datetime(2024, 1, 1) + timedelta(days=batch_id * 2)
+        else:
+            timestamp = start_timestamp
         dt = 1.0  # 1 second timestep
 
         # Iterate through phases
@@ -344,6 +354,69 @@ class BatchGenerator:
 
                 timestamp += timedelta(seconds=dt)
                 step_count += 1
+
+        return data_rows
+
+    def generate_maintenance_phase(self, start_timestamp, duration_seconds=600):
+        """Generate maintenance/idle phase between batches for continuous timestamps
+
+        Args:
+            start_timestamp: Starting timestamp for maintenance phase
+            duration_seconds: Duration of maintenance phase (default 10 minutes)
+
+        Returns:
+            list: Data rows for maintenance phase
+        """
+        state = ReactorState()
+        data_rows = []
+        dt = 1.0  # 1 second timestep
+        timestamp = start_timestamp
+        phase_end_time = timestamp + timedelta(seconds=duration_seconds)
+
+        # Maintenance phase: reactor at idle, ambient conditions
+        while timestamp < phase_end_time:
+            # Set to idle state
+            state.temp_top = 25.0 + np.random.normal(0, 0.3)
+            state.temp_mid = state.temp_top + np.random.normal(0, 0.2)
+            state.temp_bottom = state.temp_top + np.random.normal(0, 0.2)
+            state.pressure = 1.01 + np.random.normal(0, 0.01)
+            state.level = 0.0
+            state.viscosity = 1.5
+            state.density = 0.95
+            state.pH = 7.0
+
+            # All flows and equipment off
+            state.monomer_feed_flow = 0.0
+            state.initiator_feed_flow = 0.0
+            state.solvent_feed_flow = 0.0
+            state.jacket_flow = 0.0
+            state.condenser_flow = 0.0
+            state.discharge_flow = 0.0
+            state.steam_flow = 0.0
+            state.nitrogen_flow = 0.0
+            state.agitator_rpm = 0.0
+            state.agitator_power = 0.0
+
+            # Valves closed
+            state.monomer_valve = 0
+            state.initiator_valve = 0
+            state.discharge_valve = 0
+            state.jacket_valve_pos = 0.0
+
+            # Ambient conditions
+            state.cooling_water_flow = 10.0
+            state.ambient_temp = 22.0 + np.random.normal(0, 1.0)
+
+            # Store data row
+            row = {
+                'timestamp': timestamp,
+                'batch_id': 'MAINTENANCE',
+                'phase': 'Maintenance',
+                **self._add_noise_to_readings(state.to_dict())
+            }
+            data_rows.append(row)
+
+            timestamp += timedelta(seconds=dt)
 
         return data_rows
 
@@ -544,7 +617,7 @@ def main():
     output_dir = Path(__file__).parent / 'output'
     output_dir.mkdir(exist_ok=True)
 
-    num_batches = 125  # Target ~125 batches for 525k rows
+    num_batches = 125  # Target ~125 batches
     problem_rate = 0.18
 
     print(f"\nGenerating {num_batches} batches...")
@@ -558,11 +631,15 @@ def main():
     batch_metadata = []
     problem_log = []
 
-    # Generate batches
+    # Start with continuous timestamp
+    current_timestamp = datetime(2024, 1, 1, 0, 0, 0)
+
+    # Generate batches with continuous timestamps
     for batch_id in tqdm(range(1, num_batches + 1), desc="Generating batches"):
         inject_problems = np.random.random() < problem_rate
 
-        batch_data = generator.generate_batch(batch_id, inject_problems)
+        # Generate batch starting from current timestamp
+        batch_data = generator.generate_batch(batch_id, inject_problems, start_timestamp=current_timestamp)
         all_data.extend(batch_data)
 
         # Metadata
@@ -578,6 +655,19 @@ def main():
         # Collect problem logs
         if inject_problems:
             problem_log.extend(generator.problem_sim.get_log_entries())
+
+        # Update current timestamp to end of batch
+        current_timestamp = batch_data[-1]['timestamp'] + timedelta(seconds=1)
+
+        # Add maintenance phase between batches (except after last batch)
+        if batch_id < num_batches:
+            # Random maintenance duration between 5-15 minutes
+            maintenance_duration = np.random.randint(300, 900)
+            maintenance_data = generator.generate_maintenance_phase(current_timestamp, maintenance_duration)
+            all_data.extend(maintenance_data)
+
+            # Update timestamp to end of maintenance phase
+            current_timestamp = maintenance_data[-1]['timestamp'] + timedelta(seconds=1)
 
     # Convert to DataFrame
     print("\nConverting to DataFrame...")
